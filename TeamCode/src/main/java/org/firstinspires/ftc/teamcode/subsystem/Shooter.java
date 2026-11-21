@@ -102,14 +102,13 @@ public class Shooter extends SubsystemBase {
     }
 
     public void setIdle() {
-        setVelocity(IDLE_VELOCITY);
+        setPower(IDLE_POWER);
     }
 
     private void velocityMode() {
         double currentVelocity = velFilter.getFilteredOutput();
         // voltage comp is necessary to prevent the bot from tweaking towards the end of the match
-        double output = flywheelVelocityPID.calculate(currentVelocity, targetVelocityTicks) * robot.getVoltageFeedforwardConstant() +
-                kV * targetVelocityTicks * robot.getVoltageFeedforwardConstant();
+        double output = calculateVelocityOutput(currentVelocity, targetVelocityTicks);
 
         Shooter.currentVelo = currentVelocity;
         robot.shooterLeft.set(output);
@@ -133,14 +132,24 @@ public class Shooter extends SubsystemBase {
 
         double currentVelocity = velFilter.getFilteredOutput();
 
-        double output = flywheelVelocityPID.calculate(currentVelocity, optimalVelocityForDist) * robot.getVoltageFeedforwardConstant()
-                + kV * optimalVelocityForDist * robot.getVoltageFeedforwardConstant();
+        double output = calculateVelocityOutput(currentVelocity, optimalVelocityForDist);
 
         robot.shooterLeft.set(output);
         robot.shooterRight.set(output);
 
         robot.flightRecorder.addData("Target distance (ft)", distanceToGoal);
         logData(currentVelocity);
+    }
+
+    private double calculateVelocityOutput(double currentVelocity, double targetVelocity) {
+        double error = targetVelocity - currentVelocity;
+        if (error > BANG_BANG_THRESHOLD_TICKS) {
+            flywheelVelocityPID.reset();
+            return 1.0;
+        }
+
+        return flywheelVelocityPID.calculate(currentVelocity, targetVelocity) * robot.getVoltageFeedforwardConstant()
+                + kV * targetVelocity * robot.getVoltageFeedforwardConstant();
     }
 
     private void rawMode() {

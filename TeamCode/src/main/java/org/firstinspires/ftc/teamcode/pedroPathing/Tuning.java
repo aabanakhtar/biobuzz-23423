@@ -36,7 +36,7 @@ public class Tuning {
 
     @Tuner
     public static Procedure tests() {
-        return new Tests(hardwareMap -> new Mecanum(hardwareMap, Pedro.drivetrainConfig), hardwareMap -> new OctoQuadLocalizer(hardwareMap, Pedro.localizerConfig), null);
+        return new Tests(hardwareMap -> new Mecanum(hardwareMap, Pedro.drivetrainConfig), hardwareMap -> new OctoQuadLocalizer(hardwareMap, Pedro.localizerConfig), () -> new Foresight(Pedro.foresightConfig));
     }
 
     @Tuner

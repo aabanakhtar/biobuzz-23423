@@ -14,7 +14,6 @@ import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import org.firstinspires.ftc.teamcode.RobotConstants;
 import org.firstinspires.ftc.teamcode.robot.Ashwing;
 import org.firstinspires.ftc.teamcode.subsystem.Intake;
-import org.firstinspires.ftc.teamcode.subsystem.Shooter;
 
 import java.util.function.BooleanSupplier;
 
@@ -24,7 +23,7 @@ Static class containing commonly used commands
 @Config
 public class Commandlet {
     private static final Ashwing robot = Ashwing.get();
-    public static long TRANSFER_DELAY = (long) 1200.0;
+    public static long TRANSFER_DELAY = 2400;
 
     public static Command If(Command toRunTrue, Command toRunFalse, BooleanSupplier b) {
         return new ConditionalCommand(toRunTrue, toRunFalse, b);
@@ -60,10 +59,10 @@ public class Commandlet {
 
     public static Command shootTeleOp() {
         return new SequentialCommandGroup(
-                run(() -> robot.shooter.setMode(Shooter.Mode.DYNAMIC)),
+                run(() -> robot.shooter.setVelocity(RobotConstants.ShooterTuning.TELEOP_VELOCITY_TICKS)),
                 run(() -> robot.intake.openLatch()),
                 waitFor(800),
-                intakeSet(Intake.Mode.INGEST),
+                intakeSet(Intake.Mode.SLOW_INGEST),
                 waitFor(TRANSFER_DELAY),
                 intakeSet(Intake.Mode.OFF),
                 // turn off after doing everything
